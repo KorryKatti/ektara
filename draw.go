@@ -267,7 +267,11 @@ func closeLines(s string) string {
 // The errors go on here rather than on each screen, because the box is cut off at
 // the bottom, so anything a screen drew last is the first thing cut.
 func (m model) frame(content string) string {
-	title := titleStyle.Width(m.width).Render("  Ektara - diwali update")
+	name := m.appName
+	if name == "" {
+		name = "Ektara"
+	}
+	title := titleStyle.Width(m.width).Render("  " + clip(name, 24) + " - diwali update")
 	panel := contentStyle.
 		Width(m.contentWidth()).
 		Height(m.contentHeight()).

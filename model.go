@@ -220,6 +220,9 @@ type model struct {
 	// true from the moment a queue starts until it runs out or program tstops
 	// basically doing independence , letting music continue while the whole app is browseable.
 	rolling bool
+
+	// Name shown in the app header.
+	appName string
 }
 
 // One row in a list screen.
@@ -231,12 +234,13 @@ type item struct {
 	needsDownload bool
 }
 
-func initialModel(db *sql.DB, a audio) model {
+func initialModel(db *sql.DB, a audio, appName string) model {
 	return model{
-		db:     db,
-		mode:   modeMenu,
-		opts:   options{},
-		player: a,
+		db:      db,
+		mode:    modeMenu,
+		opts:    options{},
+		player:  a,
+		appName: appName,
 		// 1.0 is full volume.
 		volume: 1.0,
 		// Made here rather than passed in, so there is no way to build a model

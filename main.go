@@ -5,6 +5,7 @@ package main
 // and draw.go.
 
 import (
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -37,11 +38,20 @@ func versionLine() string {
 }
 
 func main() {
+	larp := flag.String("larp", "Ektara", "override the app header name")
+	showVersion := flag.Bool("version", false, "print version and exit")
+	flag.Parse()
+
 	// --version answers and leaves, before the log file and the database are
 	// touched: neither is needed to say what this is.
-	if len(os.Args) > 1 && os.Args[1] == "--version" {
+	if *showVersion {
 		fmt.Println(versionLine())
 		return
+	}
+
+	appName := *larp
+	if appName == "" {
+		appName = "Ektara"
 	}
 
 	// Nothing may write a log line to the terminal: the interface owns it, and a
@@ -75,7 +85,7 @@ func main() {
 
 	// Discord is optional and nothing connects here. The model owns it, because a
 	// connection has to be retried for the whole run rather than attempted once.
-	p := tea.NewProgram(initialModel(db, audio))
+	p := tea.NewProgram(initialModel(db, audio, appName))
 	if _, err := p.Run(); err != nil {
 		fmt.Println("Alas, there's been an error:", err)
 		os.Exit(1)

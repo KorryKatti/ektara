@@ -1,8 +1,12 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/json"
+	"fmt"
 	"log"
 	"net"
+	"os"
 	"path/filepath"
 	"runtime"
 	"sync"
@@ -110,7 +114,85 @@ func (realDiscord) logout() { client.Logout() }
 
 func (realDiscord) alive() bool { return discordAlive() }
 
-func (realDiscord) send(a client.Activity) error { return client.SetActivity(a) }
+// Discord activity type. Listening shows "Listening to ..." in the profile.
+const activityTypeListening = 2
+
+type presencePayload struct {
+	Details    string                    `json:"details,omitempty"`
+	State      string                    `json:"state,omitempty"`
+	Assets     client.PayloadAssets      `json:"assets,omitempty"`
+	Party      *client.PayloadParty      `json:"party,omitempty"`
+	Timestamps *client.PayloadTimestamps `json:"timestamps,omitempty"`
+	Secrets    *client.PayloadSecrets    `json:"secrets,omitempty"`
+	Buttons    []*client.PayloadButton   `json:"buttons,omitempty"`
+	Type       int                       `json:"type"`
+}
+
+type presenceArgs struct {
+	Pid      int              `json:"pid"`
+	Activity *presencePayload `json:"activity"`
+}
+
+type presenceFrame struct {
+	Cmd   string       `json:"cmd"`
+	Args  presenceArgs `json:"args"`
+	Nonce string       `json:"nonce"`
+}
+
+func presenceNonce() string {
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		return "ektara-presence"
+	}
+	buf[6] = (buf[6] & 0x0f) | 0x40
+	return fmt.Sprintf("%x-%x-%x-%x-%x", buf[0:4], buf[4:6], buf[6:8], buf[8:10], buf[10:])
+}
+
+func (realDiscord) send(a client.Activity) error {
+	payload := &presencePayload{
+		Type:    activityTypeListening,
+		Details: a.Details,
+		State:   a.State,
+		Assets: client.PayloadAssets{
+			LargeImage: a.LargeImage,
+			LargeText:  a.LargeText,
+			SmallImage: a.SmallImage,
+			SmallText:  a.SmallText,
+		},
+	}
+
+	if a.Timestamps != nil && a.Timestamps.Start != nil {
+		start := uint64(a.Timestamps.Start.UnixNano() / 1e6)
+		payload.Timestamps = &client.PayloadTimestamps{Start: &start}
+		if a.Timestamps.End != nil {
+			end := uint64(a.Timestamps.End.UnixNano() / 1e6)
+			payload.Timestamps.End = &end
+		}
+	}
+	if a.Party != nil {
+		payload.Party = &client.PayloadParty{ID: a.Party.ID, Size: [2]int{a.Party.Players, a.Party.MaxPlayers}}
+	}
+	if a.Secrets != nil {
+		payload.Secrets = &client.PayloadSecrets{Join: a.Secrets.Join, Match: a.Secrets.Match, Spectate: a.Secrets.Spectate}
+	}
+	for _, btn := range a.Buttons {
+		payload.Buttons = append(payload.Buttons, &client.PayloadButton{Label: btn.Label, Url: btn.Url})
+	}
+
+	frame, err := json.Marshal(presenceFrame{
+		Cmd: "SET_ACTIVITY",
+		Args: presenceArgs{
+			Pid:      os.Getpid(),
+			Activity: payload,
+		},
+		Nonce: presenceNonce(),
+	})
+	if err != nil {
+		return err
+	}
+	ipc.Send(1, string(frame))
+	return nil
+}
 
 // Whether Discord is still listening on its socket. The client cannot answer this,
 // and dialing is the only way to find out.
