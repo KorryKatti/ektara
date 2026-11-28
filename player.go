@@ -83,7 +83,7 @@ func openDB() (*sql.DB, error) {
 	// from. Bring one across if the library has none.
 	adoptLegacyDB(path)
 
-	db, err := sql.Open("sqlite3", path)
+	db, err := sql.Open("sqlite3", path+"?_foreign_keys=on")
 	if err != nil {
 		return nil, err
 	}
@@ -111,6 +111,11 @@ func openDB() (*sql.DB, error) {
 	}
 
 	if err := initSearchCache(db); err != nil {
+		db.Close()
+		return nil, err
+	}
+
+	if err := initPlaylists(db); err != nil {
 		db.Close()
 		return nil, err
 	}
