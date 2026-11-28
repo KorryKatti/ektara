@@ -65,6 +65,28 @@ func recentCmd(db *sql.DB) tea.Cmd {
 	}
 }
 
+func loadPlaylistsCmd(db *sql.DB) tea.Cmd {
+	return func() tea.Msg{
+		playylist,err:=listPlaylists(db)
+		if err!=nil{
+			log.Printf("error in playlist thing: %v",err)
+			return playlistsMsg{err: err}
+		}
+		return playlistsMsg{playlists: playylist}
+	}
+}
+
+func loadPlaylistTracksCmd(db *sql.DB, playlistID int64) tea.Cmd{
+	return func() tea.Msg{
+		trracks,err:=playlistTracks(db,playlistID)
+		if err!=nil{
+			log.Printf("error in playlist track showing %v",err)
+			return playlistTracksMsg{playlistID: playlistID, err: err}
+		}
+		return playlistTracksMsg{playlistID: playlistID, tracks: trracks}
+	}
+}
+
 // Downloads a YouTube video as MP3 and returns the track
 // forQueue indicates whether to queue or play the track
 

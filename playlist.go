@@ -79,15 +79,71 @@ func playlistTracks(db *sql.DB, playlistID int64) ([]Track, error) {
 	return out, rows.Err()
 }
 
-func addTrackToPlaylist(db *sql.DB,playlistID int64,position int,t Track) error {
-	_,err:=db.Exec(`
+func addTrackToPlaylist(db *sql.DB, playlistID int64, position int, t Track) error {
+	_, err := db.Exec(`
 		INSERT INTO playlist_tracks (
-			playlist_id,position,
-			yt_id,title,filename,page_url,stream,artist,
-			album,song,genres,duration_ms) VALUES (
-			?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)	`,
-		playlistID,position,t.ID,t.Title,t.Filename,t.PageURL,t.Stream,t.Artist,t.Album,t.Song,t.genreString(),t.Duration.Milliseconds())
+			playlist_id, position,
+			yt_id, title, filename, page_url, stream,
+			artist, album, song, genres, duration_ms
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`,
+		playlistID, position,
+		t.ID, t.Title, t.Filename, t.PageURL, t.Stream,
+		t.Artist, t.Album, t.Song, t.genreString(), t.Duration.Milliseconds(),
+	)
+	return err
+}
+
+func appendTrackToPlaylist(db *sql.DB, playlistID int64, t Track) error {
+	var pos sql.NullInt64
+	err := db.QueryRow(
+		`SELECT MAX(position) FROM playlist_tracks WHERE playlist_id = ?`,
+		playlistID,
+	).Scan(&pos)
+	if err != nil {
 		return err
+	}
+
+	next := 0
+	if pos.Valid {
+		next = int(pos.Int64) + 1
+	}
+	return addTrackToPlaylist(db, playlistID, next, t)
+}
+
+func renamePlaylist(db *sql.DB, id int64, name string) error {
+	_, err := db.Exec(`UPDATE playlists SET name = ? WHERE id = ?`, name, id)
+	return err
+}
+
+func deletePlaylist(db *sql.DB, id int64) error {
+	_, err := db.Exec(`DELETE FROM playlists WHERE id = ?`, id)
+	return err
+}
+
+func removeTrackFromPlaylist(db *sql.DB, playlistID int64, position int) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.Exec(
+		`DELETE FROM playlist_tracks WHERE playlist_id = ? AND position = ?`,
+		playlistID, position,
+	); err != nil {
+		return err
+	}
+
+	if _, err := tx.Exec(`
+		UPDATE playlist_tracks
+		SET position = position - 1
+		WHERE playlist_id = ? AND position > ?
+	`, playlistID, position); err != nil {
+		return err
+	}
+
+	return tx.Commit()
 }
 
 

@@ -15,14 +15,16 @@ import (
 type mode int
 
 const (
-	modeMenu    mode = iota // the list of things you can do
-	modeHome                // the home screen
-	modeSearch              // typing a name for YouTube, or typing a number
-	modeResults             // picking one of the search results
-	modeFiles               // picking an mp3 in the library folder
-	modeHistory             // picking something from the history
-	modePlaying             // the player
-	modeLyrics              // words of the track playing
+	modeMenu           mode = iota // the list of things you can do
+	modeHome                       // the home screen
+	modeSearch                     // typing a name for YouTube, or typing a number
+	modeResults                    // picking one of the search results
+	modeFiles                      // picking an mp3 in the library folder
+	modeHistory                    // picking something from the history
+	modePlaying                    // the player
+	modeLyrics                     // words of the track playing
+	modePlaylists                  // list of playlists
+	modePlaylistTracks             // tracks inside one playlist
 )
 
 // The choices down the left, in the order they are shown. The iota constants
@@ -34,6 +36,7 @@ var menuItems = []string{
 	"History",
 	"Stream",
 	"Queue",
+	"Playlists",
 	"Quit",
 }
 
@@ -45,6 +48,7 @@ var menuDescriptions = []string{
 	"play something played before",
 	"play from YouTube without saving it",
 	"play several tracks one after another",
+	"pretty obvious bro",
 	"leave",
 }
 
@@ -66,13 +70,14 @@ func (m model) menuDescription() string {
 
 // Named so the code can say menuSearch instead of 3.
 const (
-	menuHome    = iota // 0
-	menuOnline         // 1
-	menuOffline        // 2
-	menuHistory        // 3
-	menuStream         // 4
-	menuQueue          // 5
-	menuQuit           // 6
+	menuHome     = iota // 0
+	menuOnline          // 1
+	menuOffline         // 2
+	menuHistory         // 3
+	menuStream          // 4
+	menuQueue           // 5
+	menuPlaylist        // 6
+	menuQuit            // 7
 )
 
 // Says "look at the audio again and redraw".
@@ -103,6 +108,17 @@ type downloadedMsg struct {
 // from not having looked yet.
 type recentMsg struct {
 	tracks []Track
+}
+
+type playlistsMsg struct {
+	playlists []Playlist
+	err error
+}
+
+type playlistTracksMsg struct {
+	playlistID int64
+	tracks     []Track
+	err        error
 }
 
 // the words for a track , or the news that lrclib could not be reached
@@ -227,6 +243,11 @@ type model struct {
 
 	// Name shown in the app header.
 	appName string
+
+	// the playlists
+	playlists []Playlist
+	selectedPlaylistID int64
+
 }
 
 // One row in a list screen.
