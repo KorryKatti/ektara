@@ -318,7 +318,7 @@ func (m model) drawSidebar() string {
 	for i, text := range menuItems {
 		marker := "  "
 		line := text
-		if i == m.menuCursor && m.mode == modeMenu {
+		if i == m.menuCursor && (m.mode == modeMenu || m.mode == modeHome) {
 			marker = fg(cursorStyle, "▸ ")
 			line = fg(cursorStyle, text)
 		}
@@ -630,6 +630,21 @@ func (m model) drawMenu() string {
 	// narrow terminal, and a wrapped line takes a row the box did not give it.
 	b.WriteString(fg(greetingStyle, clip(m.greeting, m.contentWidth()-6)) + "\n\n")
 	b.WriteString(m.drawHomeRecent())
+
+	return m.frame(b.String())
+}
+
+// The home screen: just the current time for now.
+func (m model) drawHome() string {
+	var b strings.Builder
+
+	now := time.Now()
+	b.WriteString(fg(titleTextStyle, "Home") + "\n\n")
+	b.WriteString(fg(greetingStyle, now.Format("15:04:05")) + "\n")
+	b.WriteString(fg(dimStyle, now.Format("Monday, 02 January 2006")) + "\n\n")
+	b.WriteString(fg(dimStyle, "esc back") + "\n")
+	// so there will be playlists
+	// ah man this has become so complex to work with now
 
 	return m.frame(b.String())
 }

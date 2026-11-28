@@ -29,6 +29,8 @@ func (m model) onKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch m.mode {
 	case modeMenu:
 		return m.onMenuKey(msg)
+	case modeHome:
+		return m.onHomeKey(msg)
 	case modeSearch:
 		return m.onSearchKey(msg)
 	case modeResults, modeFiles, modeHistory:
@@ -58,9 +60,12 @@ func (m model) onMenuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 
 	// Typing the number jumps straight to that row.
-	case "1", "2", "3", "4", "5":
-		m.menuCursor = int(msg.String()[0] - '1')
-		return m.startMenuChoice()
+	case "1", "2", "3", "4", "5", "6", "7", "8", "9":
+		n := int(msg.String()[0] - '1')
+		if n < len(menuItems) {
+			m.menuCursor = n
+			return m.startMenuChoice()
+		}
 
 	case "enter":
 		return m.startMenuChoice()
@@ -71,6 +76,10 @@ func (m model) onMenuKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 func (m model) startMenuChoice() (tea.Model, tea.Cmd) {
 	switch m.menuCursor {
+
+	case menuHome:
+		m.mode = modeHome
+		return m, nil
 
 	case menuQuit:
 		return m.quit()
@@ -435,6 +444,15 @@ func (m model) scrollLyrics(delta int) (tea.Model, tea.Cmd) {
 		m.lyricsPinned = true
 	}
 	m.lyricsTop = max(0, min(m.lyricsTop+delta, m.lyricsTopLimit()))
+	return m, nil
+}
+
+func (m model) onHomeKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "esc", "q":
+		m.mode = modeMenu
+		return m, nil
+	}
 	return m, nil
 }
 

@@ -138,7 +138,7 @@ func TestMetadataSurvivesTheDatabase(t *testing.T) {
 // The track comes back from the opening with what was learned about it, and that
 // is what goes on the model and into the history.
 func TestTheMetadataReachesTheModel(t *testing.T) {
-	m := initialModel(songDB(t), &fakeAudio{})
+	m := initialModel(songDB(t), &fakeAudio{}, "Ektara")
 	m.mode = modePlaying
 	m.rolling = true
 	m.queue = []Track{{ID: "one", Title: "Rick Astley - Never Gonna Give You Up (Official Video)"}}
@@ -181,7 +181,7 @@ func TestTheMetadataReachesTheModel(t *testing.T) {
 // The title is the song alone and the meta line drops the artist it already
 // printed.
 func TestSidebarDoesNotRepeatTheArtist(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 120, 30
 	m.track = Track{
 		Title:   "Kanye West - Good Morning",
@@ -236,7 +236,7 @@ func TestTheSongComesOutOfTheTitle(t *testing.T) {
 // A stream has no length for mpv, so the one the metadata brought must survive
 // the tick rather than being overwritten with a zero.
 func TestTheLengthTheMetadataBroughtSurvives(t *testing.T) {
-	m := initialModel(songDB(t), &fakeAudio{})
+	m := initialModel(songDB(t), &fakeAudio{}, "Ektara")
 	m.mode = modePlaying
 	m.rolling = true
 	m.player = &fakeAudio{playing: true}

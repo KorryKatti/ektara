@@ -16,6 +16,7 @@ type mode int
 
 const (
 	modeMenu    mode = iota // the list of things you can do
+	modeHome                // the home screen
 	modeSearch              // typing a name for YouTube, or typing a number
 	modeResults             // picking one of the search results
 	modeFiles               // picking an mp3 in the library folder
@@ -27,6 +28,7 @@ const (
 // The choices down the left, in the order they are shown. The iota constants
 // below count these in the same order, so adding one means adding a constant too.
 var menuItems = []string{
+	"Home",
 	"Download",
 	"Offline",
 	"History",
@@ -37,6 +39,7 @@ var menuItems = []string{
 
 // One line each, same order as menuItems, shown for whatever the cursor is on.
 var menuDescriptions = []string{
+	"the home screen",
 	"search YouTube and save it to disk",
 	"play an mp3 already in your library",
 	"play something played before",
@@ -63,12 +66,13 @@ func (m model) menuDescription() string {
 
 // Named so the code can say menuSearch instead of 3.
 const (
-	menuOnline  = iota // 0
-	menuOffline        // 1
-	menuHistory        // 2
-	menuStream         // 3
-	menuQueue          // 4
-	menuQuit           // 5
+	menuHome    = iota // 0
+	menuOnline         // 1
+	menuOffline        // 2
+	menuHistory        // 3
+	menuStream         // 4
+	menuQueue          // 5
+	menuQuit           // 6
 )
 
 // Says "look at the audio again and redraw".
@@ -236,11 +240,12 @@ type item struct {
 
 func initialModel(db *sql.DB, a audio, appName string) model {
 	return model{
-		db:      db,
-		mode:    modeMenu,
-		opts:    options{},
-		player:  a,
-		appName: appName,
+		db:         db,
+		mode:       modeHome,
+		menuCursor: menuHome,
+		opts:       options{},
+		player:     a,
+		appName:    appName,
 		// 1.0 is full volume.
 		volume: 1.0,
 		// Made here rather than passed in, so there is no way to build a model
@@ -326,6 +331,8 @@ func (m model) View() tea.View {
 	switch m.mode {
 	case modeMenu:
 		s = m.drawMenu()
+	case modeHome:
+		s = m.drawHome()
 	case modeSearch:
 		s = m.drawSearch()
 	case modeResults, modeFiles, modeHistory:

@@ -283,7 +283,7 @@ func TestNeedsGenresOnlyWhenTheTrackHasNone(t *testing.T) {
 func TestOnGenresDropsALateAnswer(t *testing.T) {
 	// The track changed while MusicBrainz was answering. The old track's genres
 	// must not land on the song playing now.
-	m := initialModel(nil, &fakeAudio{})
+	m := initialModel(nil, &fakeAudio{}, "Ektara")
 	m.track = Track{ID: "now"}
 	m.queue = []Track{{ID: "now"}}
 	m.index = 0
@@ -297,7 +297,7 @@ func TestOnGenresDropsALateAnswer(t *testing.T) {
 }
 
 func TestOnGenresUpdatesTrackAndQueue(t *testing.T) {
-	m := initialModel(nil, &fakeAudio{})
+	m := initialModel(nil, &fakeAudio{}, "Ektara")
 	m.track = Track{ID: "now", Song: "Song", Artist: "Artist"}
 	m.queue = []Track{{ID: "now", Song: "Song", Artist: "Artist"}}
 	m.index = 0
@@ -314,7 +314,7 @@ func TestOnGenresUpdatesTrackAndQueue(t *testing.T) {
 }
 
 func TestOnGenresKeepsAFailureOutOfTheModel(t *testing.T) {
-	m := initialModel(nil, &fakeAudio{})
+	m := initialModel(nil, &fakeAudio{}, "Ektara")
 	m.track = Track{ID: "now"}
 	m.queue = []Track{{ID: "now"}}
 
@@ -333,7 +333,7 @@ func TestOnTrackOpenedKeepsGenresLearnedWhileOpening(t *testing.T) {
 	// A stream can take longer to open than the genre lookup takes to answer.
 	// The opened track is the fuller copy, but it must not wipe the genres that
 	// arrived first.
-	m := initialModel(nil, &fakeAudio{})
+	m := initialModel(nil, &fakeAudio{}, "Ektara")
 	m.queue = []Track{{ID: "now", Filename: "now.mp3"}}
 	m.index = 0
 	m.track = m.queue[0]

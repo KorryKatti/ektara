@@ -86,12 +86,13 @@ Arrow keys or `j`/`k`, or type the number.
 
 | | mode | what it does |
 | --- | --- | --- |
-| 1 | Download | search YouTube, save it, play the file |
-| 2 | Offline | play an mp3 from your library |
-| 3 | History | play something played before |
-| 4 | Stream | stream from YouTube, writing nothing to disk |
-| 5 | Queue | build a queue of several tracks, mixing any of the above |
-| 6 | Quit | leave |
+| 1 | Home | show the home screen with the current time |
+| 2 | Download | search YouTube, save it, play the file |
+| 3 | Offline | play an mp3 from your library |
+| 4 | History | play something played before |
+| 5 | Stream | stream from YouTube, writing nothing to disk |
+| 6 | Queue | build a queue of several tracks, mixing any of the above |
+| 7 | Quit | leave |
 
 Only mode 5 gives more than one track, so `a` and `d` only move between tracks
 when there's a queue. With one track, `d` returns to the menu.

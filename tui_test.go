@@ -105,7 +105,7 @@ func TestSpinFrame(t *testing.T) {
 // While a search is out the box has to say so, and once it is not the typing hint
 // has to come back: the screen used to look frozen.
 func TestDrawSearchShowsSearching(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 30
 	m.searchInput = "lofi"
 
@@ -131,7 +131,7 @@ func TestDrawSearchShowsSearching(t *testing.T) {
 // The search box takes a song and, after tab, an optional artist. The song is
 // still the key, so enter from either box means search.
 func TestSearchTakesAnOptionalArtist(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.mode = modeSearch
 	m.searchInput = "fall"
 
@@ -185,7 +185,7 @@ func TestSearchArtistDoesNotRepeatTheSong(t *testing.T) {
 }
 
 func TestDrawSearchShowsTheArtistBox(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 30
 	m.searchInput = "fall"
 	m.searchArtist = "eminem"
@@ -218,7 +218,7 @@ func TestOnSearchedKeepsTheArtistHint(t *testing.T) {
 // Only a screenful of a long list is drawn, and the "showing x-y of n" line says
 // the rest is there.
 func TestDrawItemsWindows(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 30
 	m.mode = modeHistory
 	for i := 0; i < 71; i++ {
@@ -336,7 +336,7 @@ func TestOnTickAlwaysKeepsTheClockRunning(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			m := c.build(initialModel(songDB(t), nil))
+			m := c.build(initialModel(songDB(t), nil, "Ektara"))
 			_, cmd := m.onTick()
 			if cmd == nil {
 				t.Fatal("onTick returned no command at all, so the clock has stopped")
@@ -359,7 +359,7 @@ func TestEndOfTrackKeepsTheClockRunning(t *testing.T) {
 		{ID: "two", Title: "two"},
 	}
 
-	m := initialModel(songDB(t), nil)
+	m := initialModel(songDB(t), nil, "Ektara")
 	m.mode = modePlaying
 	m.rolling = true
 	m.player = &fakeAudio{playing: false}
@@ -421,7 +421,7 @@ func TestEndOfTrackMovesTheQueueOn(t *testing.T) {
 	}
 
 	fake := &fakeAudio{playing: false}
-	m := initialModel(songDB(t), nil)
+	m := initialModel(songDB(t), nil, "Ektara")
 	m.mode = modePlaying
 	m.rolling = true
 	m.player = fake
@@ -450,7 +450,7 @@ func TestEndOfTrackMovesTheQueueOn(t *testing.T) {
 func TestEndOfLastTrackReturnsToTheMenu(t *testing.T) {
 	queue := []Track{{ID: "one", Title: "one"}}
 
-	m := initialModel(songDB(t), nil)
+	m := initialModel(songDB(t), nil, "Ektara")
 	m.mode = modePlaying
 	m.rolling = true
 	m.player = &fakeAudio{playing: false}
@@ -476,7 +476,7 @@ func TestEndOfLastTrackReturnsToTheMenu(t *testing.T) {
 // not expire, so the queue can run out and the menu can still say why the music
 // stopped.
 func TestDrawMenuShowsTheLastFailure(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 30
 	m.mode = modeMenu
 
@@ -507,7 +507,7 @@ func TestFrameFitsTheTerminal(t *testing.T) {
 	for _, size := range sizes {
 		for _, mode := range modes {
 			for _, queueLen := range []int{0, 2, 9} {
-				m := initialModel(nil, nil)
+				m := initialModel(nil, nil, "Ektara")
 				m.width, m.height = size[0], size[1]
 				m.mode = mode
 
@@ -556,7 +556,7 @@ func TestFrameShowsTheSamePartsEverywhere(t *testing.T) {
 	modes := []mode{modeMenu, modeSearch, modeResults, modeFiles, modeHistory, modePlaying}
 
 	for _, mode := range modes {
-		m := initialModel(nil, nil)
+		m := initialModel(nil, nil, "Ektara")
 		m.width, m.height = 100, 30
 		m.mode = mode
 		m.track = Track{Title: "Midnight City", Stream: true, PageURL: "https://youtube.com/watch?v=abc"}
@@ -602,7 +602,7 @@ func TestMenuDescriptionsLineUp(t *testing.T) {
 		t.Errorf("%d menu entries but %d descriptions", len(menuItems), len(menuDescriptions))
 	}
 
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	for i := range menuItems {
 		m.menuCursor = i
 		if m.menuDescription() == "" {
@@ -622,7 +622,7 @@ func TestMenuDescriptionsLineUp(t *testing.T) {
 // first; the frame makes room for the errors before the cutting, which is why they
 // survive on a completely full screen.
 func TestErrorsAreAlwaysVisible(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 24
 	m.mode = modeMenu
 
@@ -671,7 +671,7 @@ func stripped(s string) string {
 // terminal. Every line is clipped to the width instead.
 func TestNothingPrintedIsAWrap(t *testing.T) {
 	for _, size := range [][2]int{{200, 50}, {100, 30}, {80, 24}, {60, 20}, {40, 10}} {
-		m := initialModel(nil, nil)
+		m := initialModel(nil, nil, "Ektara")
 		m.width, m.height = size[0], size[1]
 		m.track = Track{
 			Title:   strings.Repeat("a very long song title ", 10),
@@ -695,7 +695,7 @@ func TestNothingPrintedIsAWrap(t *testing.T) {
 // be worked out while drawing, picking a random line each time, which made it
 // flicker too fast to read. It is picked once now, when the model is built.
 func TestGreetingDoesNotChange(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 24
 	m.mode = modeMenu
 
@@ -766,7 +766,7 @@ func TestFrameFillsTheTerminalExactly(t *testing.T) {
 
 	for _, size := range sizes {
 		for _, mode := range []mode{modeMenu, modeSearch, modeResults, modePlaying} {
-			m := initialModel(nil, nil)
+			m := initialModel(nil, nil, "Ektara")
 			m.width, m.height = size[0], size[1]
 			m.mode = mode
 			m.track = Track{Title: "Midnight City"}
@@ -796,7 +796,7 @@ func TestEveryRowHasABackground(t *testing.T) {
 
 	for _, size := range sizes {
 		for _, mode := range []mode{modeMenu, modeSearch, modeResults, modeFiles, modeHistory, modePlaying} {
-			m := initialModel(nil, nil)
+			m := initialModel(nil, nil, "Ektara")
 			m.width, m.height = size[0], size[1]
 			m.mode = mode
 			m.track = Track{Title: "Born of a Star", Stream: true, PageURL: "https://youtube.com/watch?v=abc"}
@@ -840,7 +840,7 @@ func TestTheFrameHasThreeColumnsWhenThereIsRoom(t *testing.T) {
 	}
 
 	for _, c := range cases {
-		m := initialModel(nil, nil)
+		m := initialModel(nil, nil, "Ektara")
 		m.width, m.height = c.width, 30
 
 		if got := m.showSidebar(); got != c.sidebar {
@@ -860,7 +860,7 @@ func TestTheFrameHasThreeColumnsWhenThereIsRoom(t *testing.T) {
 // not where it looks.
 func TestTheColumnsAddUpToTheTerminal(t *testing.T) {
 	for _, width := range []int{84, 100, 120, 160, 200, 240} {
-		m := initialModel(nil, nil)
+		m := initialModel(nil, nil, "Ektara")
 		m.width, m.height = width, 30
 
 		total := m.contentWidth()
@@ -881,7 +881,7 @@ func TestTheColumnsAddUpToTheTerminal(t *testing.T) {
 // the bottom of the screen is either left unpainted or pushed off the terminal.
 func TestTheBarIsSixRowsAndFits(t *testing.T) {
 	for _, width := range []int{60, 80, 100, 120, 200} {
-		m := initialModel(nil, nil)
+		m := initialModel(nil, nil, "Ektara")
 		m.width, m.height = width, 30
 		m.track = Track{Title: "Born of a Star"}
 		m.elapsed, m.length = 95*time.Second, 288*time.Second
@@ -897,7 +897,7 @@ func TestTheBarIsSixRowsAndFits(t *testing.T) {
 // The song title sits in the middle of the bar: it is the one line about the music
 // rather than the controls.
 func TestTheTitleIsCentred(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 100, 30
 	m.track = Track{Title: "Midnight City"}
 	m.elapsed, m.length = 95*time.Second, 288*time.Second
@@ -922,7 +922,7 @@ func TestTheTitleIsCentred(t *testing.T) {
 // The bar is in the order asked for: title, progress bar, then the volume and
 // transport underneath rather than sharing a line with the bar.
 func TestVolumeAndTransportAreBelowTheProgressBar(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 120, 30
 	m.track = Track{Title: "Midnight City"}
 	m.elapsed, m.length = 95*time.Second, 288*time.Second
@@ -968,7 +968,7 @@ func TestArrowKeysSeek(t *testing.T) {
 		{"left", tea.KeyLeft},
 		{"right", tea.KeyRight},
 	} {
-		m := initialModel(nil, player)
+		m := initialModel(nil, player, "Ektara")
 		m.mode = modePlaying
 		m.track = Track{Title: "Midnight City"}
 		m.length = 288 * time.Second
@@ -983,7 +983,7 @@ func TestArrowKeysSeek(t *testing.T) {
 	// here for them to move a cursor through, so they are two keys that would
 	// silently do nothing.
 	for _, code := range []rune{tea.KeyUp, tea.KeyDown} {
-		m := initialModel(nil, player)
+		m := initialModel(nil, player, "Ektara")
 		m.mode = modePlaying
 		m.track = Track{Title: "Midnight City"}
 		m.length = 288 * time.Second
@@ -996,7 +996,7 @@ func TestArrowKeysSeek(t *testing.T) {
 	}
 
 	// the hint line has to say so, or nobody knows the arrows do anything
-	m := initialModel(nil, player)
+	m := initialModel(nil, player, "Ektara")
 	hints := stripped(m.keyHints())
 	if !strings.Contains(hints, "←") || !strings.Contains(hints, "→") {
 		t.Errorf("the key hints do not mention the arrows: %q", hints)
@@ -1009,7 +1009,7 @@ func TestArrowKeysSeek(t *testing.T) {
 // blink out on every key press. Volume, shuffle, repeat and mute all raise a
 // notice.
 func TestANoticeNeverResizesTheCover(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 120, 34
 	m.mode = modePlaying
 	m.track = Track{ID: "stable", Title: "Midnight City"}
@@ -1100,7 +1100,7 @@ func TestNoCellIsLeftUnpainted(t *testing.T) {
 // all of that in place, so a line that only goes wrong when everything is set is
 // still covered.
 func modelWithEverything(width, height int, mode mode) model {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = width, height
 	m.mode = mode
 
@@ -1333,7 +1333,7 @@ func TestDrawLyricsShowsTheState(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			m := initialModel(nil, nil)
+			m := initialModel(nil, nil, "Ektara")
 			m.width, m.height = 80, 30
 			m.track = Track{Title: "Midnight City"}
 
@@ -1348,7 +1348,7 @@ func TestDrawLyricsShowsTheState(t *testing.T) {
 // The block scrolls to follow the line being sung, so on a long song the top of
 // the words is not where the eye is kept.
 func TestDrawLyricsFollowsTheLine(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 80, 30
 	m.track = Track{Title: "Long Song"}
 
@@ -1377,7 +1377,7 @@ func TestDrawLyricsFollowsTheLine(t *testing.T) {
 // l opens the words from any screen but the search box, and closing them goes
 // back to where they were opened from.
 func TestLyricsKeyOpensWhereItWasAndClosesBack(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.mode = modeHistory
 	m.track = Track{Title: "Midnight City"}
 
@@ -1401,7 +1401,7 @@ func TestLyricsKeyOpensWhereItWasAndClosesBack(t *testing.T) {
 }
 
 func TestLyricsKeyTypesAnLInTheSearchBox(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.mode = modeSearch
 
 	// Text is what a real terminal sends along with the key code, and what the
@@ -1415,7 +1415,7 @@ func TestLyricsKeyTypesAnLInTheSearchBox(t *testing.T) {
 // The arrows scroll the words on the lyrics screen instead of seeking, and the
 // first press starts from where the music had got to rather than jumping back.
 func TestLyricsArrowsScrollInsteadOfSeeking(t *testing.T) {
-	m := initialModel(nil, &fakeAudio{})
+	m := initialModel(nil, &fakeAudio{}, "Ektara")
 	m.mode = modeLyrics
 	m.track = Track{Title: "Long Song"}
 	m.length = 288 * time.Second
@@ -1446,7 +1446,7 @@ func TestLyricsArrowsScrollInsteadOfSeeking(t *testing.T) {
 // Scrolling stops at the top and the bottom of the block rather than running off
 // it, and a new track lets the words follow the music again.
 func TestLyricsScrollStopsAtTheEnds(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.mode = modeLyrics
 	m.track = Track{Title: "Long Song"}
 
@@ -1485,7 +1485,7 @@ func TestLyricsScrollStopsAtTheEnds(t *testing.T) {
 
 // + and - move the words in time, r puts them back, and none of it is the volume.
 func TestLyricsTimingKeys(t *testing.T) {
-	m := initialModel(nil, &fakeAudio{})
+	m := initialModel(nil, &fakeAudio{}, "Ektara")
 	m.mode = modeLyrics
 	m.track = Track{Title: "Off Beat"}
 	m.lyrics.Synced = []lyricLine{{Time: 10 * time.Second, Text: "line"}}
@@ -1529,7 +1529,7 @@ func TestLyricsTimingKeys(t *testing.T) {
 }
 
 func TestKeyHintsMentionTheLyrics(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	if hints := stripped(m.keyHints()); !strings.Contains(hints, "l lyrics") {
 		t.Errorf("the hints do not mention the lyrics: %q", hints)
 	}

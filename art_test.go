@@ -11,7 +11,7 @@ import (
 // over the network, so by the time it lands the user may have pressed d or resized
 // the window, and showing it would put one song's picture next to another's name.
 func TestArtIsDroppedForTheWrongTrack(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 100, 30
 	m.mode = modePlaying
 	m.track = Track{ID: "aaaa", Title: "Song A"}
@@ -46,7 +46,7 @@ func TestArtIsDroppedForTheWrongTrack(t *testing.T) {
 // A new window size throws the old drawing away and asks for a new one, rather
 // than showing a picture drawn for the old size or never asking at all.
 func TestArtIsRefetchedOnResize(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.mode = modePlaying
 	m.track = Track{ID: "aaaa", Title: "Song A"}
 	m.width, m.height = 100, 30
@@ -71,7 +71,7 @@ func TestArtIsRefetchedOnResize(t *testing.T) {
 // thumbnail and a screen with no room has nowhere to put a picture.
 func TestArtIsNotAskedForPointlessly(t *testing.T) {
 	// a local file has no video id, so there is no thumbnail address
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 100, 30
 	m.mode = modePlaying
 	m.track = Track{Filename: "local.mp3", Title: "Local Song"}
@@ -80,7 +80,7 @@ func TestArtIsNotAskedForPointlessly(t *testing.T) {
 	}
 
 	// a screen with no room for a picture
-	tiny := initialModel(nil, nil)
+	tiny := initialModel(nil, nil, "Ektara")
 	tiny.width, tiny.height = 30, 6
 	tiny.mode = modePlaying
 	tiny.track = Track{ID: "aaaa", Title: "Song A"}
@@ -131,7 +131,7 @@ func TestArtIsFetchedOnlyOnce(t *testing.T) {
 // notice goes in the player bar where it costs the box nothing, so neither the
 // width nor the key may change when a notice comes and goes.
 func TestANoticeDoesNotMoveTheCover(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 100, 30
 	m.mode = modePlaying
 	m.track = Track{ID: "notice-test", Title: "Midnight City"}
@@ -171,7 +171,7 @@ func TestANoticeDoesNotMoveTheCover(t *testing.T) {
 // The whole round trip on the real screen: a notice is shown, it expires, and the
 // cover is still the cover afterwards rather than a blank space that never fills in.
 func TestTheCoverSurvivesANotice(t *testing.T) {
-	m := initialModel(nil, nil)
+	m := initialModel(nil, nil, "Ektara")
 	m.width, m.height = 100, 30
 	m.mode = modePlaying
 	m.track = Track{ID: "round-trip", Title: "Midnight City"}

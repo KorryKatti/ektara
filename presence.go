@@ -1,3 +1,5 @@
+// TODO : rewrite this bullshit myself , no need for library if i could write the IPC talker myself
+
 package main
 
 import (
@@ -114,7 +116,8 @@ func (realDiscord) logout() { client.Logout() }
 
 func (realDiscord) alive() bool { return discordAlive() }
 
-// Discord activity type. Listening shows "Listening to ..." in the profile.
+// 2 means listening to
+// i think i should have one for streaming
 const activityTypeListening = 2
 
 type presencePayload struct {
