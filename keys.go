@@ -132,6 +132,10 @@ func (m model) startMenuChoice() (tea.Model, tea.Cmd) {
 		m.items = tracksToItems(tracks)
 		m.itemCursor = 0
 		return m, nil
+
+
+	case menuPlaylist:
+		return m, loadPlaylistsCmd(m.db)
 	}
 
 	return m, nil
