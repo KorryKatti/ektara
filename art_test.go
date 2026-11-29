@@ -96,14 +96,18 @@ func TestArtIsNotAskedForPointlessly(t *testing.T) {
 // one of ten frames a second, so without this the same thumbnail is downloaded over
 // and over for as long as the track plays.
 func TestArtIsFetchedOnlyOnce(t *testing.T) {
+	// The braille path, whatever terminal the tests happen to run in.
+	t.Setenv("EKTARA_ART", "blocky")
+
 	// an empty cache, so this test does not depend on what ran before it
 	artCache.Lock()
 	artCache.byKey = map[string]string{}
+	artCache.img = map[string][]byte{}
 	artCache.Unlock()
 
 	track := Track{ID: "test-once", Title: "Song"}
 
-	if artCmd(track, 20) == nil {
+	if artCmd(track, 20, 10) == nil {
 		t.Fatal("the first request for a drawing was refused")
 	}
 
@@ -112,12 +116,12 @@ func TestArtIsFetchedOnlyOnce(t *testing.T) {
 	artCache.byKey[artKey(track, 20)] = "the drawing"
 	artCache.Unlock()
 
-	if artCmd(track, 20) != nil {
+	if artCmd(track, 20, 10) != nil {
 		t.Error("asked again for a drawing that already exists")
 	}
 
 	// a different width is a different drawing, so that one is still wanted
-	if artCmd(track, 24) == nil {
+	if artCmd(track, 24, 10) == nil {
 		t.Error("a drawing at a new width was refused, but it is a new drawing")
 	}
 }

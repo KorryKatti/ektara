@@ -112,7 +112,7 @@ type recentMsg struct {
 
 type playlistsMsg struct {
 	playlists []Playlist
-	err error
+	err       error
 }
 
 type playlistTracksMsg struct {
@@ -214,6 +214,8 @@ type model struct {
 	// song.
 	art    string
 	artKey string
+	// set when the terminal is showing the real picture rather than a drawing
+	artImage bool
 
 	// Tracks which song the lyrics belong to and whether lookup failed
 	lyrics    lyrics
@@ -245,9 +247,8 @@ type model struct {
 	appName string
 
 	// the playlists
-	playlists []Playlist
+	playlists          []Playlist
 	selectedPlaylistID int64
-
 }
 
 // One row in a list screen.
@@ -296,10 +297,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
-		// The cover is drawn to fit, so a new size means a new drawing.
 		m.art = ""
 		m.artKey = ""
-		return m, m.wantArt()
+		m.artImage = false
+		return m, tea.Batch(m.wantArt(), artPlaceTick())
 
 	case tickMsg:
 		// Presence gets its turn here rather than inside onTick, which returns
@@ -330,11 +331,38 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case artMsg:
 		return m.onArt(msg)
 
+	case artPlaceMsg:
+		return m.onArtPlace()
+
 	case lyricsMsg:
 		return m.onLyrics(msg)
 
 	case genresMsg:
 		return m.onGenres(msg)
+
+	case playlistsMsg:
+		if msg.err != nil {
+			m.say("Could not load playlists: " + msg.err.Error())
+			return m, nil
+		}
+		m.playlists = msg.playlists
+		m.mode = modePlaylists
+		m.itemCursor = 0
+		// something to display playlist here
+		return m, nil
+
+	case playlistTracksMsg:
+		if msg.playlistID != m.selectedPlaylistID {
+			return m, nil // stale response
+		}
+		if msg.err != nil {
+			m.say("Could not load playlist: " + msg.err.Error())
+			return m, nil
+		}
+		m.items = tracksToItems(msg.tracks)
+		m.itemCursor = 0
+		m.mode = modePlaylistTracks
+		return m, nil
 
 	case tea.KeyPressMsg:
 		return m.onKey(msg)

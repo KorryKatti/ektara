@@ -154,6 +154,16 @@ func thumbnailURL(id string) string {
 	return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"
 }
 
+// The sharper thumbnail addresses, best first. A video does not always have the
+// bigger one, so a missing address falls through to the next.
+func thumbnailURLs(id string) []string {
+	if id == "" {
+		return nil
+	}
+	base := "https://i.ytimg.com/vi/" + id + "/"
+	return []string{base + "sddefault.jpg", base + "hqdefault.jpg"}
+}
+
 // Records a track in the history, called after it has played rather than before,
 // so the history shows what was listened to rather than what was queued. A
 // failure is logged and nothing more.

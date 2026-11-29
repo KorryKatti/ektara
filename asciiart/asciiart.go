@@ -146,29 +146,38 @@ func RenderSource(ctx context.Context, src string, opts Options) (string, error)
 // RenderURL downloads a picture and converts it. The context covers the whole
 // job, so cancelling it stops the render as well as the download.
 func RenderURL(ctx context.Context, rawURL string, opts Options) (string, error) {
+	img, err := FetchURL(ctx, rawURL)
+	if err != nil {
+		return "", err
+	}
+	return Render(img, opts)
+}
+
+// FetchURL downloads and decodes a picture without drawing it.
+func FetchURL(ctx context.Context, rawURL string) (image.Image, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return "", fmt.Errorf("asciiart: %s: %w", rawURL, err)
+		return nil, fmt.Errorf("asciiart: %s: %w", rawURL, err)
 	}
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("asciiart: %s: %w", rawURL, err)
+		return nil, fmt.Errorf("asciiart: %s: %w", rawURL, err)
 	}
 	defer resp.Body.Close()
 
 	// A thumbnail address that answers 404 is a normal thing to hit, not a
 	// picture, and image.Decode would only report it as an unrecognised format.
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("asciiart: %s: %s", rawURL, resp.Status)
+		return nil, fmt.Errorf("asciiart: %s: %s", rawURL, resp.Status)
 	}
 
 	img, err := decodeImage(resp.Body)
 	if err != nil {
-		return "", fmt.Errorf("asciiart: %s: %w", rawURL, err)
+		return nil, fmt.Errorf("asciiart: %s: %w", rawURL, err)
 	}
 
-	return Render(img, opts)
+	return img, nil
 }
 
 // RenderFile reads a picture from disk and converts it. The format is taken from

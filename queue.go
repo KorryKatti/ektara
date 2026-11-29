@@ -59,10 +59,13 @@ func (m *model) startTrack() tea.Cmd {
 	m.loading = true
 	m.notice = ""
 
-	// Discord is told straight away rather than waiting for the audio, because
-	// opening a stream takes a second and a presence that lags looks broken.
+	hadImage := m.artImage
 	m.art = ""
 	m.artKey = artKey(m.track, m.artWidth())
+	m.artImage = false
+
+	// Discord is told straight away rather than waiting for the audio, because
+	// opening a stream takes a second and a presence that lags looks broken.
 
 	// Fetch lyrics in advance and reset them when the track changes
 	m.lyrics = lyrics{}
@@ -77,8 +80,11 @@ func (m *model) startTrack() tea.Cmd {
 	cmds := []tea.Cmd{
 		openTrackCmd(m.player, m.track),
 		m.presence.showCmd(m.track, m.startTime),
-		artCmd(m.track, m.artWidth()),
+		artCmd(m.track, m.artWidth(), m.artRows()),
 		lyricsCmd(m.db, m.track),
+	}
+	if hadImage {
+		cmds = append(cmds, tea.Raw(artImageClear()))
 	}
 	// Genres are only looked up when the track has none. The answer arrives
 	// later and is applied by onGenres; playback never waits for it.

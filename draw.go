@@ -364,9 +364,13 @@ func (m model) drawPlayerSidebar() string {
 }
 
 func (m model) sidebarArt() string {
-	rows := m.sidebarArtRows()
+	rows := m.artRows()
 	if rows < 1 {
 		return ""
+	}
+	// the terminal paints the picture over this space
+	if m.artImage && m.artKey == artKey(m.track, m.artWidth()) {
+		return strings.Repeat("\n", rows-1)
 	}
 	if m.track.Title == "" {
 		return coverArt(m.artWidth())
@@ -689,19 +693,6 @@ func (m model) sidebarArtRows() int {
 	return rows
 }
 
-// How many rows there are to draw a cover in, before anything else in the box has
-// taken its share.
-//
-// Deliberately not drawRows, which also counts a notice: notices come from every
-// key press, so counting one would resize the cover every time the volume moved.
-func (m model) artRows() int {
-	rows := m.bodyHeight() - 2 - m.errorRows()
-	if rows < 1 {
-		return 1
-	}
-	return rows
-}
-
 // Turns the rows the art is allowed into the width to draw it at.
 //
 // A thumbnail is 16:9, so on screen it is wider than it is tall. The ratio lives
@@ -726,10 +717,7 @@ func artWidthFor(rows, contentWidth int) int {
 // The command that fetches and draws the cover for the track playing now, at the
 // size the screen wants it. Asked for whenever the track or the terminal changes.
 func (m model) wantArt() tea.Cmd {
-	if m.track.ID == "" {
-		return nil
-	}
-	return artCmd(m.track, m.artWidth())
+	return artCmd(m.track, m.artWidth(), m.artRows())
 }
 
 // The width the cover should be drawn at on the current screen: the player screen
@@ -739,6 +727,46 @@ func (m model) artWidth() int {
 		return 0
 	}
 	return artWidthFor(m.sidebarArtRows(), m.playerWidth()+2)
+}
+
+// The rows the cover takes: the real image's own shape when the terminal draws
+// it, the whole budget when it is drawn as text.
+func (m model) artRows() int {
+	if !kittySupported() {
+		return m.sidebarArtRows()
+	}
+	return asciiart.RowsFor(m.artWidth())
+}
+
+// The top left cell of the cover in the composed frame.
+func (m model) artOrigin() (col, row int, ok bool) {
+	if m.width == 0 || !m.showPlayer() {
+		return 0, 0, false
+	}
+
+	col = 1
+	if m.showSidebar() {
+		col += lipgloss.Width(sidebarStyle.Render(""))
+	}
+	col += lipgloss.Width(contentStyle.Width(m.contentWidth()).Render(""))
+
+	// title, the right column's top padding, "SONG INFO" and the blank line
+	row = titleHeight + 3
+
+	return col, row, true
+}
+
+// The top left cell of the real image: the art's origin, moved right so the
+// picture sits centred in the sidebar.
+func (m model) artImageOrigin() (col, row int, ok bool) {
+	col, row, ok = m.artOrigin()
+	if !ok {
+		return 0, 0, false
+	}
+	if pad := (m.playerWidth() - 2 - m.artWidth()) / 2; pad > 0 {
+		col += pad
+	}
+	return col, row, true
 }
 
 // The fallback cover, kept in the binary so the first screen has a picture to show
